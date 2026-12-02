@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # SITIO: si cambia el link del sitio, actualizá esta URL
-Sitemap: https://mart1ndm.github.io/PORTFOLIO/sitemap.xml
+Sitemap: https://mart1ndm.github.io/sitemap.xml
