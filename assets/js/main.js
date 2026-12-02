@@ -1,23 +1,141 @@
 /* Portfolio · Martín Della Maggiora
-   Tema claro/oscuro, menú mobile y aparición suave al scrollear. */
+   Idiomas, tema claro/oscuro, menú mobile, formulario y aparición al scrollear. */
 (function () {
   const root = document.documentElement;
+  const DICT = window.I18N || { es: {} };
+  const IDIOMAS = ['es', 'en', 'pt'];
+
+  /* ---------- Idiomas ----------
+     El español vive en el HTML; se guarda el original de cada elemento
+     para poder volver a él. EN/PT salen de assets/js/i18n.js. */
+  let idioma = IDIOMAS.includes(root.dataset.lang) ? root.dataset.lang : 'es';
+  const originales = new Map();     // elemento -> innerHTML en español
+  const originalesAttr = new Map(); // elemento -> { atributo: valor en español }
+  const tituloOriginal = document.title;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => originales.set(el, el.innerHTML));
+  document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+    const attrs = {};
+    el.dataset.i18nAttr.split(';').forEach((par) => {
+      const nombre = par.split(':')[0].trim();
+      attrs[nombre] = el.getAttribute(nombre);
+    });
+    originalesAttr.set(el, attrs);
+  });
+
+  // Texto armado por JS (formulario, botones): busca en el idioma actual y si no, en español
+  function t(clave) {
+    return (DICT[idioma] && DICT[idioma][clave]) || DICT.es[clave] || clave;
+  }
+
+  function traducir(clave, original) {
+    if (idioma === 'es') return original;
+    const v = DICT[idioma] && DICT[idioma][clave];
+    return v !== undefined ? v : original;
+  }
+
+  const btnIdioma = document.querySelector('.lang-btn');
+  const menuIdioma = document.getElementById('lang-menu');
+
+  function aplicarIdioma(nuevo) {
+    idioma = IDIOMAS.includes(nuevo) ? nuevo : 'es';
+    root.lang = idioma;
+    root.dataset.lang = idioma;
+
+    originales.forEach((es, el) => { el.innerHTML = traducir(el.dataset.i18n, es); });
+    originalesAttr.forEach((attrs, el) => {
+      el.dataset.i18nAttr.split(';').forEach((par) => {
+        const [nombre, clave] = par.split(':').map((s) => s.trim());
+        el.setAttribute(nombre, traducir(clave, attrs[nombre]));
+      });
+    });
+    document.title = idioma === 'es' ? tituloOriginal : traducir('meta.title', tituloOriginal);
+
+    if (btnIdioma) {
+      btnIdioma.querySelector('.lang-code').textContent = idioma.toUpperCase();
+      btnIdioma.setAttribute('aria-label', t('js.lang.label'));
+    }
+    if (menuIdioma) {
+      menuIdioma.querySelectorAll('[data-lang]').forEach((b) => {
+        b.setAttribute('aria-current', String(b.dataset.lang === idioma));
+      });
+    }
+
+    // Textos que dependen del estado
+    actualizarAriaTema();
+    actualizarAriaMenu();
+    if (form) {
+      campos.forEach((c) => { if (c.getAttribute('aria-invalid') === 'true') validar(c); });
+      const estado = document.getElementById('form-estado');
+      if (estado && estado.dataset.clave) estado.textContent = t(estado.dataset.clave);
+    }
+
+    root.classList.remove('i18n-pending');
+  }
+
+  function abrirMenuIdioma(abrir) {
+    menuIdioma.hidden = !abrir;
+    btnIdioma.setAttribute('aria-expanded', String(abrir));
+  }
+
+  if (btnIdioma && menuIdioma) {
+    btnIdioma.addEventListener('click', () => {
+      const abrir = menuIdioma.hidden;
+      abrirMenuIdioma(abrir);
+      if (abrir) {
+        const actual = menuIdioma.querySelector(`[data-lang="${idioma}"]`);
+        if (actual) actual.focus();
+      }
+    });
+
+    menuIdioma.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lang]');
+      if (!b) return;
+      aplicarIdioma(b.dataset.lang);
+      try { localStorage.setItem('idioma', idioma); } catch (err) { /* modo privado */ }
+      // El link refleja el idioma (para compartir ?lang=en)
+      try {
+        const url = new URL(location.href);
+        if (idioma === 'es') url.searchParams.delete('lang'); else url.searchParams.set('lang', idioma);
+        history.replaceState(null, '', url);
+      } catch (err) { /* nada */ }
+      abrirMenuIdioma(false);
+      btnIdioma.focus();
+    });
+
+    // Flechas arriba/abajo dentro del menú
+    menuIdioma.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const opciones = Array.from(menuIdioma.querySelectorAll('[data-lang]'));
+      const i = opciones.indexOf(document.activeElement);
+      const sig = e.key === 'ArrowDown' ? (i + 1) % opciones.length : (i - 1 + opciones.length) % opciones.length;
+      opciones[sig].focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menuIdioma.hidden && !e.target.closest('.lang')) abrirMenuIdioma(false);
+    });
+    document.querySelector('.lang').addEventListener('focusout', (e) => {
+      if (!menuIdioma.hidden && !e.currentTarget.contains(e.relatedTarget)) abrirMenuIdioma(false);
+    });
+  }
 
   /* ---------- Tema ---------- */
   const btnTema = document.querySelector('.theme-toggle');
   const sistemaClaro = window.matchMedia('(prefers-color-scheme: light)');
 
   const leerTema = () => { try { return localStorage.getItem('tema'); } catch (e) { return null; } };
-  const guardarTema = (t) => { try { localStorage.setItem('tema', t); } catch (e) { /* modo privado */ } };
+  const guardarTema = (v) => { try { localStorage.setItem('tema', v); } catch (e) { /* modo privado */ } };
 
-  function aplicarTema(t) {
-    root.dataset.theme = t;
-    if (btnTema) {
-      btnTema.setAttribute('aria-label', t === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
-    }
+  function actualizarAriaTema() {
+    if (btnTema) btnTema.setAttribute('aria-label', t(root.dataset.theme === 'dark' ? 'js.theme.toLight' : 'js.theme.toDark'));
   }
 
-  aplicarTema(root.dataset.theme || (sistemaClaro.matches ? 'light' : 'dark'));
+  function aplicarTema(v) {
+    root.dataset.theme = v;
+    actualizarAriaTema();
+  }
 
   if (btnTema) {
     btnTema.addEventListener('click', () => {
@@ -36,70 +154,65 @@
   const btnMenu = document.querySelector('.menu-toggle');
   const nav = document.getElementById('menu');
 
-  if (btnMenu && nav) {
-    const setMenu = (abierto) => {
-      nav.classList.toggle('is-open', abierto);
-      btnMenu.setAttribute('aria-expanded', String(abierto));
-      btnMenu.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
-    };
+  function actualizarAriaMenu() {
+    if (btnMenu && nav) btnMenu.setAttribute('aria-label', t(nav.classList.contains('is-open') ? 'js.menu.close' : 'js.menu.open'));
+  }
 
+  function setMenu(abierto) {
+    nav.classList.toggle('is-open', abierto);
+    btnMenu.setAttribute('aria-expanded', String(abierto));
+    actualizarAriaMenu();
+  }
+
+  if (btnMenu && nav) {
     btnMenu.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-        setMenu(false);
-        btnMenu.focus();
-      }
-    });
   }
+
+  // Escape cierra lo que esté abierto
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (menuIdioma && !menuIdioma.hidden) { abrirMenuIdioma(false); btnIdioma.focus(); return; }
+    if (nav && nav.classList.contains('is-open')) { setMenu(false); btnMenu.focus(); }
+  });
 
   /* ---------- Formulario de contacto (Web3Forms) ----------
      La access_key de Web3Forms es pública por diseño. */
   const form = document.getElementById('form-contacto');
+  const campos = form ? Array.from(form.querySelectorAll('[required]')) : [];
+
+  function validar(campo) {
+    if (campo.tagName !== 'SELECT' && /^\s+$/.test(campo.value)) campo.value = ''; // solo espacios = vacío
+    const ok = campo.checkValidity();
+    const err = document.getElementById('err-' + campo.id);
+    campo.setAttribute('aria-invalid', String(!ok));
+    if (err) err.textContent = ok ? '' : t('js.form.err.' + campo.name);
+    return ok;
+  }
 
   if (form) {
     const WEB3FORMS_KEY = '3fb9c111-d00c-48b6-b32c-cc5f4d453747';
     const estado = document.getElementById('form-estado');
     const btn = document.getElementById('form-btn');
     const btnLabel = btn.querySelector('.btn-label');
-    const campos = Array.from(form.querySelectorAll('[required]'));
 
-    const mensajesError = {
-      nombre: 'Contame cómo te llamás.',
-      email: 'Poné un email válido así te puedo responder.',
-      motivo: 'Elegí un motivo.',
-      asunto: 'Sumá un asunto corto.',
-      mensaje: 'Escribí tu mensaje.'
+    const setEstado = (tipo, clave) => {
+      estado.className = 'form-estado' + (tipo ? ' is-' + tipo : '');
+      estado.dataset.clave = clave;
+      estado.textContent = t(clave);
     };
 
-    function validar(campo) {
-      if (campo.tagName !== 'SELECT' && /^\s+$/.test(campo.value)) campo.value = ''; // solo espacios = vacío
-      const ok = campo.checkValidity();
-      const err = document.getElementById('err-' + campo.id);
-      campo.setAttribute('aria-invalid', String(!ok));
-      if (err) err.textContent = ok ? '' : mensajesError[campo.name];
-      return ok;
-    }
-
-    function setEstado(tipo, texto) {
-      estado.className = 'form-estado' + (tipo ? ' is-' + tipo : '');
-      estado.textContent = texto;
-    }
-
     // Revalida en vivo los campos que ya marcamos con error
-    form.addEventListener('input', (e) => {
+    ['input', 'change'].forEach((ev) => form.addEventListener(ev, (e) => {
       if (e.target.getAttribute('aria-invalid') === 'true') validar(e.target);
-    });
-    form.addEventListener('change', (e) => {
-      if (e.target.getAttribute('aria-invalid') === 'true') validar(e.target);
-    });
+    }));
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const invalidos = campos.filter((c) => !validar(c));
       if (invalidos.length) {
-        setEstado('error', '> Revisá los campos marcados.');
+        setEstado('error', 'js.form.review');
         invalidos[0].focus();
         return;
       }
@@ -115,12 +228,13 @@
         email: datos.get('email').trim(),
         subject: `Portfolio [${motivo}]: ${datos.get('asunto').trim()}`,
         message: datos.get('mensaje').trim(),
-        Motivo: motivo
+        Motivo: motivo,
+        Idioma: idioma.toUpperCase()
       };
 
       btn.disabled = true;
-      btnLabel.textContent = 'Enviando…';
-      setEstado('', '> Enviando mensaje…');
+      btnLabel.textContent = t('js.form.sendingBtn');
+      setEstado('', 'js.form.sending');
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
@@ -131,20 +245,24 @@
         const json = await res.json().catch(() => ({}));
 
         if (res.ok && json.success !== false) {
-          setEstado('ok', '> ¡Listo! Tu mensaje llegó. Te respondo lo antes posible.');
+          setEstado('ok', 'js.form.ok');
           form.reset();
           campos.forEach((c) => c.removeAttribute('aria-invalid'));
         } else {
-          setEstado('error', '> No se pudo enviar. Probá de nuevo en un rato o escribime por mail.');
+          setEstado('error', 'js.form.error');
         }
       } catch (err) {
-        setEstado('error', '> Parece que no hay conexión. Revisá internet y probá de nuevo.');
+        setEstado('error', 'js.form.offline');
       } finally {
         btn.disabled = false;
-        btnLabel.textContent = 'Enviar mensaje';
+        btnLabel.innerHTML = traducir('f.send', originales.get(btnLabel));
       }
     });
   }
+
+  /* ---------- Arranque ---------- */
+  aplicarTema(root.dataset.theme || (sistemaClaro.matches ? 'light' : 'dark'));
+  aplicarIdioma(idioma);
 
   /* ---------- Aparición al scrollear ---------- */
   const items = document.querySelectorAll('.reveal');

@@ -161,6 +161,39 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nav a:hover { color: var(--text); }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
+/* Selector de idioma */
+.lang { position: relative; }
+.lang-btn { display: inline-flex; align-items: center; width: auto; gap: 6px; padding: 0 10px; }
+.lang-btn .icon { width: 18px; height: 18px; }
+.lang-code { font-family: var(--mono); font-size: .75rem; font-weight: 700; letter-spacing: .06em; color: var(--text); }
+.lang-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 168px;
+  padding: 6px; background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+}
+.lang-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 10px 12px; text-align: left; font-size: .925rem; color: var(--muted);
+}
+.lang-menu button:hover, .lang-menu button:focus-visible { background: var(--surface-2); color: var(--text); }
+.lang-menu button:focus-visible { outline-offset: -2px; }
+.lang-menu button[aria-current="true"] { color: var(--text); font-weight: 600; }
+.lang-menu button[aria-current="true"]::after { content: "✓"; color: var(--accent-text); font-size: .85rem; }
+
+/* Mientras se traduce (solo si el idioma no es español) */
+.i18n-pending body { visibility: hidden; }
+
+/* Texto oculto a la vista pero leído por lectores de pantalla (en mobile) */
+@media (max-width: 480px) {
+  .vh-sm {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .btn-contact { padding: 0; width: 40px; height: 40px; }
+  .header-actions { gap: 6px; }
+  .header-inner { gap: 12px; }
+}
+
 /* Ícono del tema: en oscuro se ve el sol (pasar a claro) y viceversa */
 .icon-moon, :root[data-theme="light"] .icon-sun { display: none; }
 :root[data-theme="light"] .icon-moon { display: block; }

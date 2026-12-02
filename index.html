@@ -63,6 +63,19 @@
       }
       document.documentElement.dataset.theme = t;
       document.documentElement.classList.add('js');
+
+      // Idioma: ?lang= > elegido antes > idioma del navegador > español
+      var l = null;
+      try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      if (!l) { try { l = localStorage.getItem('idioma'); } catch (e) {} }
+      if (!l) { l = (navigator.language || 'es').slice(0, 2).toLowerCase(); }
+      if (l !== 'en' && l !== 'pt') l = 'es';
+      document.documentElement.dataset.lang = l;
+      // Si no es español, se oculta un instante hasta traducir (máx. 1,5 s por las dudas)
+      if (l !== 'es') {
+        document.documentElement.classList.add('i18n-pending');
+        setTimeout(function () { document.documentElement.classList.remove('i18n-pending'); }, 1500);
+      }
     })();
   </script>
 
@@ -70,6 +83,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </head>
 <body>
@@ -103,31 +117,43 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#contenido" data-i18n="skip">Saltar al contenido</a>
 
   <!-- ============ HEADER ============ -->
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="#inicio" aria-label="Martín Della Maggiora, ir al inicio">MDM<span class="cursor" aria-hidden="true">_</span></a>
+      <a class="logo" href="#inicio" aria-label="Martín Della Maggiora, ir al inicio" data-i18n-attr="aria-label:logo.label">MDM<span class="cursor" aria-hidden="true">_</span></a>
 
-      <nav id="menu" class="nav" aria-label="Principal">
+      <nav id="menu" class="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.label">
         <ul>
-          <li><a href="#proyectos">Proyectos</a></li>
-          <li><a href="#servicios">Servicios</a></li>
-          <li><a href="#experiencia">Experiencia</a></li>
-          <li><a href="#sobre-mi">Sobre mí</a></li>
+          <li><a href="#proyectos" data-i18n="nav.projects">Proyectos</a></li>
+          <li><a href="#servicios" data-i18n="nav.services">Servicios</a></li>
+          <li><a href="#experiencia" data-i18n="nav.experience">Experiencia</a></li>
+          <li><a href="#sobre-mi" data-i18n="nav.about">Sobre mí</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
+        <!-- Idioma -->
+        <div class="lang">
+          <button class="icon-btn lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu" aria-label="Idioma: Español. Cambiar idioma">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+            <span class="lang-code" aria-hidden="true">ES</span>
+          </button>
+          <ul class="lang-menu" id="lang-menu" hidden>
+            <li><button type="button" data-lang="es" lang="es">Español</button></li>
+            <li><button type="button" data-lang="en" lang="en">English</button></li>
+            <li><button type="button" data-lang="pt" lang="pt">Português</button></li>
+          </ul>
+        </div>
         <button class="icon-btn theme-toggle" type="button" aria-label="Cambiar a tema claro">
           <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
         <!-- El CV no se publica (tiene datos personales): se pide por el formulario -->
-        <a class="btn btn-primary btn-sm" href="#contacto">
+        <a class="btn btn-primary btn-sm btn-contact" href="#contacto">
           <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
-          <span>Contacto</span>
+          <span class="vh-sm" data-i18n="nav.contact">Contacto</span>
         </a>
         <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
           <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -143,20 +169,20 @@
     <section class="hero" id="inicio" aria-labelledby="hero-nombre">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="kicker">&gt; hola, soy<span class="cursor" aria-hidden="true">_</span></p>
+          <p class="kicker"><span data-i18n="hero.hi">&gt; hola, soy</span><span class="cursor" aria-hidden="true">_</span></p>
           <h1 id="hero-nombre">Martín Della&nbsp;Maggiora</h1>
-          <p class="hero-title">Desarrollador de Software Jr. · IA aplicada · Automatización</p>
-          <p class="hero-lead">Construyo sistemas web para que los negocios chicos trabajen mejor.</p>
+          <p class="hero-title" data-i18n="hero.title">Desarrollador de Software Jr. · IA aplicada · Automatización</p>
+          <p class="hero-lead" data-i18n="hero.lead">Construyo sistemas web para que los negocios chicos trabajen mejor.</p>
 
-          <ul class="badges" aria-label="Disponibilidad">
-            <li><span class="dot" aria-hidden="true"></span>Disponible ya</li>
-            <li>Remoto</li>
+          <ul class="badges" aria-label="Disponibilidad" data-i18n-attr="aria-label:hero.badges">
+            <li><span class="dot" aria-hidden="true"></span><span data-i18n="hero.available">Disponible ya</span></li>
+            <li data-i18n="hero.remote">Remoto</li>
             <li>ES · EN · PT</li>
           </ul>
 
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#proyectos">Ver proyectos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#contacto">Contactame</a>
+            <a class="btn btn-primary" href="#proyectos"><span data-i18n="hero.ctaProjects">Ver proyectos</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="#contacto" data-i18n="hero.ctaContact">Contactame</a>
           </div>
 
           <ul class="hero-social">
@@ -167,7 +193,7 @@
 
         <figure class="hero-photo panel">
           <!-- FOTO: reemplazá assets/img/perfil.webp para cambiarla -->
-          <img src="assets/img/perfil.webp" width="800" height="800" alt="Ilustración de Martín Della Maggiora" fetchpriority="high">
+          <img src="assets/img/perfil.webp" width="800" height="800" alt="Ilustración de Martín Della Maggiora" data-i18n-attr="alt:hero.photoAlt" fetchpriority="high">
         </figure>
       </div>
     </section>
@@ -179,62 +205,63 @@
           <span class="sec-num">01</span>
           <h2 id="specs-titulo">Specs</h2>
         </div>
-        <p class="kicker">Ficha técnica</p>
+        <p class="kicker" data-i18n="specs.kicker">Ficha técnica</p>
 
         <dl class="specs">
           <div class="spec panel reveal" style="--d:0">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>Modelo</dt>
-            <dd>Dev Jr. · IA aplicada · Automatización</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span><span data-i18n="specs.model">Modelo</span></dt>
+            <dd data-i18n="specs.model.v">Dev Jr. · IA aplicada · Automatización</dd>
           </div>
           <div class="spec panel reveal" style="--d:1">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-cpu"/></svg></span>Procesador</dt>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-cpu"/></svg></span><span data-i18n="specs.cpu">Procesador</span></dt>
             <dd>Python / Django (backend)</dd>
           </div>
           <div class="spec panel reveal" style="--d:2">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-database"/></svg></span>Memoria</dt>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-database"/></svg></span><span data-i18n="specs.memory">Memoria</span></dt>
             <dd>MySQL · SQLite · SQL</dd>
           </div>
           <div class="spec panel reveal" style="--d:3">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>Módulo IA</dt>
-            <dd>Amazon Rekognition · APIs de IA · IA generativa</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span><span data-i18n="specs.ai">Módulo IA</span></dt>
+            <dd data-i18n="specs.ai.v">Amazon Rekognition · APIs de IA · IA generativa</dd>
           </div>
           <div class="spec panel reveal" style="--d:4">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>Seguridad</dt>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span><span data-i18n="specs.security">Seguridad</span></dt>
             <dd>Cloudflare Turnstile</dd>
           </div>
           <div class="spec panel reveal" style="--d:0">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-keyboard"/></svg></span>Periféricos</dt>
-            <dd>JavaScript · HTML · CSS · Git · APIs REST · C++</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-keyboard"/></svg></span><span data-i18n="specs.peripherals">Periféricos</span></dt>
+            <dd data-i18n="specs.peripherals.v">JavaScript · HTML · CSS · Git · APIs REST · C++</dd>
           </div>
           <div class="spec panel reveal" style="--d:1">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>Idiomas</dt>
-            <dd>ES - nativo</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span><span data-i18n="specs.languages">Idiomas</span></dt>
+            <dd data-i18n="specs.lang.es">ES - nativo</dd>
             <dd>EN - B2</dd>
             <dd>PT - B1</dd>
           </div>
           <div class="spec panel reveal" style="--d:2">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></span>Ubicación</dt>
-            <dd>Presencial & remoto</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></span><span data-i18n="specs.location">Ubicación</span></dt>
+            <dd data-i18n="specs.location.v">Presencial &amp; remoto</dd>
           </div>
           <div class="spec panel reveal" style="--d:3">
-            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-activity"/></svg></span>Estado</dt>
-            <dd><span class="dot" aria-hidden="true"></span>Disponible · incorporación inmediata</dd>
+            <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-activity"/></svg></span><span data-i18n="specs.status">Estado</span></dt>
+            <dd><span class="dot" aria-hidden="true"></span><span data-i18n="specs.status.v">Disponible · incorporación inmediata</span></dd>
           </div>
           <div class="spec panel reveal" style="--d:4">
             <dt><span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-cap"/></svg></span>Firmware</dt>
-            <dd>Tecnicatura en Programación — UTN Villa María</dd>
+            <dd data-i18n="specs.firmware.v">Tecnicatura en Programación — UTN Villa María</dd>
           </div>
         </dl>
       </div>
     </section>
 
     <!-- ============ 02 PROYECTOS ============
-         Para sumar un proyecto: copiá un <article class="project …"> y cambiá los datos. -->
+         Para sumar un proyecto: copiá un <article class="project …"> y cambiá los datos
+         (y sumá sus traducciones en assets/js/i18n.js). -->
     <section class="section" id="proyectos" aria-labelledby="proyectos-titulo">
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-num">02</span>
-          <h2 id="proyectos-titulo">Proyectos</h2>
+          <h2 id="proyectos-titulo" data-i18n="projects.title">Proyectos</h2>
         </div>
 
         <div class="projects">
@@ -244,19 +271,19 @@
               <img src="assets/img/proyectos/labutrack.webp" width="1200" height="750" alt="" loading="lazy">
             </a>
             <div class="project-body">
-              <p class="kicker">Proyecto principal · IA aplicada</p>
+              <p class="kicker" data-i18n="p.labu.kicker">Proyecto principal · IA aplicada</p>
               <div class="project-top">
                 <h3>Labutrack</h3>
-                <span class="status">TFI</span>
+                <span class="status" data-i18n="p.labu.status">TFI</span>
               </div>
-              <p class="project-desc">Control de asistencia y gestión de RRHH con reconocimiento facial: el empleado ficha frente a la cámara y el sistema arma dashboards y reportes.</p>
+              <p class="project-desc" data-i18n="p.labu.desc">Control de asistencia y gestión de RRHH con reconocimiento facial: el empleado ficha frente a la cámara y el sistema arma dashboards y reportes.</p>
               <dl class="project-meta">
-                <dt>Stack</dt><dd>Python · Django · APIs REST · SQL · Amazon Rekognition · Cloudflare Turnstile</dd>
-                <dt>Rol</dt><dd>Proyecto en equipo · desarrollo backend e integración de IA</dd>
-                <dt>Contexto</dt><dd>Trabajo Final Integrador grupal · Tecnicatura en Programación (UTN)</dd>
+                <dt>Stack</dt><dd data-i18n="p.labu.stack">Python · Django · APIs REST · SQL · Amazon Rekognition · Cloudflare Turnstile</dd>
+                <dt data-i18n="p.role">Rol</dt><dd data-i18n="p.labu.role">Proyecto en equipo · desarrollo backend e integración de IA</dd>
+                <dt data-i18n="p.context">Contexto</dt><dd data-i18n="p.labu.context">Trabajo Final Integrador grupal · Tecnicatura en Programación (UTN)</dd>
               </dl>
               <div class="project-links">
-                <a class="link-btn link-btn--primary" href="https://labutrack.vercel.app" target="_blank" rel="noopener">Ver sitio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+                <a class="link-btn link-btn--primary" href="https://labutrack.vercel.app" target="_blank" rel="noopener"><span data-i18n="p.visit">Ver sitio</span> <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
               </div>
             </div>
           </article>
@@ -269,15 +296,15 @@
             <div class="project-body">
               <div class="project-top">
                 <h3>Pasá <span class="year">2026</span></h3>
-                <span class="status">En desarrollo</span>
+                <span class="status" data-i18n="p.pasa.status">En desarrollo</span>
               </div>
-              <p class="project-desc">SaaS para gimnasios chicos: control de acceso por QR y gestión de cuotas desde el celular, sin hardware extra.</p>
+              <p class="project-desc" data-i18n="p.pasa.desc">SaaS para gimnasios chicos: control de acceso por QR y gestión de cuotas desde el celular, sin hardware extra.</p>
               <dl class="project-meta">
                 <dt>Stack</dt><dd>PWA · QR</dd>
-                <dt>Rol</dt><dd>Producto propio: diseño y desarrollo</dd>
+                <dt data-i18n="p.role">Rol</dt><dd data-i18n="p.pasa.role">Producto propio: diseño y desarrollo</dd>
               </dl>
               <div class="project-links">
-                <a class="link-btn link-btn--primary" href="pasa-demo/index.html">Ver demo <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <a class="link-btn link-btn--primary" href="pasa-demo/index.html"><span data-i18n="p.demo">Ver demo</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
               </div>
             </div>
           </article>
@@ -290,17 +317,17 @@
             <div class="project-body">
               <div class="project-top">
                 <h3>Gestor Stock <span class="year">2026</span></h3>
-                <span class="status">En pausa</span>
+                <span class="status" data-i18n="p.gestor.status">En pausa</span>
               </div>
-              <p class="project-desc">Inventario en la nube para comercios chicos: productos, ventas que descuentan stock solas, alertas de faltantes y métricas.</p>
-              <p class="project-note">La landing sigue online; el sistema está en pausa por inactividad.</p>
+              <p class="project-desc" data-i18n="p.gestor.desc">Inventario en la nube para comercios chicos: productos, ventas que descuentan stock solas, alertas de faltantes y métricas.</p>
+              <p class="project-note" data-i18n="p.gestor.note">La landing sigue online; el sistema está en pausa por inactividad.</p>
               <dl class="project-meta">
                 <dt>Stack</dt><dd>Next.js · TypeScript · FastAPI (Python) · Supabase</dd>
-                <dt>Rol</dt><dd>Desarrollo full stack</dd>
+                <dt data-i18n="p.role">Rol</dt><dd data-i18n="p.gestor.role">Desarrollo full stack</dd>
               </dl>
               <div class="project-links">
-                <a class="link-btn link-btn--primary" href="https://gestorstock-web.vercel.app/" target="_blank" rel="noopener">Ver sitio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-                <a class="link-btn" href="https://github.com/Mart1nDM/gestorstock" target="_blank" rel="noopener">Código <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></a>
+                <a class="link-btn link-btn--primary" href="https://gestorstock-web.vercel.app/" target="_blank" rel="noopener"><span data-i18n="p.visit">Ver sitio</span> <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+                <a class="link-btn" href="https://github.com/Mart1nDM/gestorstock" target="_blank" rel="noopener"><span data-i18n="p.code">Código</span> <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></a>
               </div>
             </div>
           </article>
@@ -315,14 +342,14 @@
                 <h3>Tuflor <span class="year">2026</span></h3>
                 <span class="status status--live">Online</span>
               </div>
-              <p class="project-desc">Tarjeta de flores virtual para el Día de la Primavera: elegís un mensaje, sumás una foto y compartís un link único.</p>
+              <p class="project-desc" data-i18n="p.tuflor.desc">Tarjeta de flores virtual para el Día de la Primavera: elegís un mensaje, sumás una foto y compartís un link único.</p>
               <dl class="project-meta">
                 <dt>Stack</dt><dd>Next.js · TypeScript · Tailwind CSS · Upstash Redis</dd>
-                <dt>Rol</dt><dd>Diseño y desarrollo</dd>
+                <dt data-i18n="p.role">Rol</dt><dd data-i18n="p.tuflor.role">Diseño y desarrollo</dd>
               </dl>
               <div class="project-links">
-                <a class="link-btn link-btn--primary" href="https://tuflor.vercel.app/" target="_blank" rel="noopener">Ver sitio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-                <a class="link-btn" href="https://github.com/Mart1nDM/regalar-flores" target="_blank" rel="noopener">Código <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></a>
+                <a class="link-btn link-btn--primary" href="https://tuflor.vercel.app/" target="_blank" rel="noopener"><span data-i18n="p.visit">Ver sitio</span> <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+                <a class="link-btn" href="https://github.com/Mart1nDM/regalar-flores" target="_blank" rel="noopener"><span data-i18n="p.code">Código</span> <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></a>
               </div>
             </div>
           </article>
@@ -335,31 +362,31 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-num">03</span>
-          <h2 id="servicios-titulo">Servicios</h2>
+          <h2 id="servicios-titulo" data-i18n="services.title">Servicios</h2>
         </div>
-        <p class="section-intro">Para pymes, comercios y gimnasios que quieren ordenar su trabajo con tecnología.</p>
+        <p class="section-intro" data-i18n="services.intro">Para pymes, comercios y gimnasios que quieren ordenar su trabajo con tecnología.</p>
 
         <div class="services">
           <div class="service panel reveal" style="--d:0">
             <span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-layout"/></svg></span>
-            <h3>Sistemas web a medida</h3>
-            <p>Herramientas de gestión para tu negocio (stock, asistencia, clientes), desde entender qué necesitás hasta dejarlas funcionando.</p>
+            <h3 data-i18n="s.web.h">Sistemas web a medida</h3>
+            <p data-i18n="s.web.p">Herramientas de gestión para tu negocio (stock, asistencia, clientes), desde entender qué necesitás hasta dejarlas funcionando.</p>
           </div>
           <div class="service panel reveal" style="--d:1">
             <span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-zap"/></svg></span>
-            <h3>Automatización e IA</h3>
-            <p>Automatizo tareas repetitivas y sumo IA donde aporta de verdad: reconocimiento facial, procesamiento de datos y reportes.</p>
+            <h3 data-i18n="s.ai.h">Automatización e IA</h3>
+            <p data-i18n="s.ai.p">Automatizo tareas repetitivas y sumo IA donde aporta de verdad: reconocimiento facial, procesamiento de datos y reportes.</p>
           </div>
           <div class="service panel reveal" style="--d:2">
             <span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-wrench"/></svg></span>
-            <h3>Soporte técnico</h3>
-            <p>Asistencia técnica y soporte a usuarios para que los equipos y las herramientas del día a día no te frenen.</p>
+            <h3 data-i18n="s.support.h">Soporte técnico</h3>
+            <p data-i18n="s.support.p">Asistencia técnica y soporte a usuarios para que los equipos y las herramientas del día a día no te frenen.</p>
           </div>
         </div>
 
         <div class="services-cta">
-          <p><strong>Martotech</strong> es mi emprendimiento de soporte técnico y soluciones informáticas.</p>
-          <a class="link-btn" href="https://instagram.com/martotech.ar" target="_blank" rel="noopener">Ver Martotech <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <p data-i18n="s.cta"><strong>Martotech</strong> es mi emprendimiento de soporte técnico y soluciones informáticas.</p>
+          <a class="link-btn" href="https://instagram.com/martotech.ar" target="_blank" rel="noopener"><span data-i18n="s.ctaBtn">Ver Martotech</span> <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
       </div>
     </section>
@@ -369,27 +396,27 @@
       <section class="section" id="experiencia" aria-labelledby="experiencia-titulo">
         <div class="sec-head">
           <span class="sec-num">04</span>
-          <h2 id="experiencia-titulo">Experiencia</h2>
+          <h2 id="experiencia-titulo" data-i18n="exp.title">Experiencia</h2>
         </div>
         <ol class="timeline">
           <li class="tl-item reveal">
-            <p class="tl-when">Actualidad</p>
-            <h3>Martotech <span class="tl-org">· Emprendimiento propio</span></h3>
-            <p class="tl-role">Soporte técnico y soluciones informáticas</p>
-            <p>Desarrollo y mantenimiento de soluciones para pymes, desde el análisis de necesidades hasta las herramientas digitales. Asistencia técnica y soporte a usuarios.</p>
+            <p class="tl-when" data-i18n="exp.now">Actualidad</p>
+            <h3>Martotech <span class="tl-org" data-i18n="exp.martotech.org">· Emprendimiento propio</span></h3>
+            <p class="tl-role" data-i18n="exp.martotech.role">Soporte técnico y soluciones informáticas</p>
+            <p data-i18n="exp.martotech.desc">Desarrollo y mantenimiento de soluciones para pymes, desde el análisis de necesidades hasta las herramientas digitales. Asistencia técnica y soporte a usuarios.</p>
           </li>
           <li class="tl-item reveal">
-            <p class="tl-when">2025 – actualidad</p>
-            <h3>Profesor particular <span class="tl-org">· Autónomo</span></h3>
+            <p class="tl-when" data-i18n="exp.since2025">2025 – actualidad</p>
+            <h3><span data-i18n="exp.tutor.h">Profesor particular</span> <span class="tl-org" data-i18n="exp.tutor.org">· Autónomo</span></h3>
           </li>
           <li class="tl-item reveal">
             <p class="tl-when">2023</p>
-            <h3>Tutor universitario <span class="tl-org">· UTN Córdoba</span></h3>
+            <h3><span data-i18n="exp.uni.h">Tutor universitario</span> <span class="tl-org">· UTN Córdoba</span></h3>
           </li>
           <li class="tl-item tl-item--minor reveal">
             <p class="tl-when">2024 – 2026</p>
-            <h3>Otras experiencias</h3>
-            <p>Atención al cliente en Kiosco y Heladería.</p>
+            <h3 data-i18n="exp.other.h">Otras experiencias</h3>
+            <p data-i18n="exp.other.p">Atención al cliente en Kiosco y Heladería.</p>
           </li>
         </ol>
       </section>
@@ -397,23 +424,23 @@
       <section class="section" id="formacion" aria-labelledby="formacion-titulo">
         <div class="sec-head">
           <span class="sec-num">05</span>
-          <h2 id="formacion-titulo">Formación</h2>
+          <h2 id="formacion-titulo" data-i18n="edu.title">Formación</h2>
         </div>
         <ol class="timeline">
           <li class="tl-item reveal">
-            <p class="tl-when">2025 – actualidad</p>
-            <h3>Tecnicatura Universitaria en Programación</h3>
+            <p class="tl-when" data-i18n="exp.since2025">2025 – actualidad</p>
+            <h3 data-i18n="edu.tec.h">Tecnicatura Universitaria en Programación</h3>
             <p class="tl-role">UTN · Facultad Regional Villa María</p>
-            <p>Cursado finalizado. Trabajo Final Integrador: Labutrack (presentación pendiente).</p>
+            <p data-i18n="edu.tec.p">Cursado finalizado. Trabajo Final Integrador: Labutrack (presentación pendiente).</p>
           </li>
           <li class="tl-item reveal">
             <p class="tl-when">2020 – 2023</p>
-            <h3>Ingeniería en Sistemas de Información</h3>
+            <h3 data-i18n="edu.ing.h">Ingeniería en Sistemas de Información</h3>
             <p class="tl-role">UTN · Facultad Regional Córdoba</p>
           </li>
           <li class="tl-item reveal">
             <p class="tl-when">2019</p>
-            <h3>Bachillerato Técnico en Administración de Empresas</h3>
+            <h3 data-i18n="edu.bach.h">Bachillerato Técnico en Administración de Empresas</h3>
             <p class="tl-role">IPEM N.º 277 · Marcos Juárez</p>
           </li>
         </ol>
@@ -425,36 +452,36 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-num">06</span>
-          <h2 id="habilidades-titulo">Habilidades</h2>
+          <h2 id="habilidades-titulo" data-i18n="skills.title">Habilidades</h2>
         </div>
         <div class="skills reveal">
           <div class="skill-row">
-            <h3>Desarrollo</h3>
+            <h3 data-i18n="sk.dev">Desarrollo</h3>
             <ul class="chips"><li>Python</li><li>Django</li><li>FastAPI</li><li>JavaScript</li><li>TypeScript</li><li>Next.js</li><li>HTML</li><li>CSS</li><li>Bootstrap</li><li>C++</li></ul>
           </div>
           <div class="skill-row">
-            <h3>Bases de datos</h3>
+            <h3 data-i18n="sk.db">Bases de datos</h3>
             <ul class="chips"><li>MySQL</li><li>SQLite</li><li>SQL</li><li>Supabase</li></ul>
           </div>
           <div class="skill-row">
-            <h3>Integración</h3>
-            <ul class="chips"><li>APIs REST</li><li>Git</li><li>Backend</li></ul>
+            <h3 data-i18n="sk.int">Integración</h3>
+            <ul class="chips"><li data-i18n="sk.rest">APIs REST</li><li>Git</li><li>Backend</li></ul>
           </div>
           <div class="skill-row">
-            <h3>IA</h3>
-            <ul class="chips"><li>Amazon Rekognition</li><li>Reconocimiento facial</li><li>Integración de APIs de IA</li><li>IA generativa</li></ul>
+            <h3 data-i18n="sk.ai">IA</h3>
+            <ul class="chips"><li>Amazon Rekognition</li><li data-i18n="sk.face">Reconocimiento facial</li><li data-i18n="sk.aiapi">Integración de APIs de IA</li><li data-i18n="sk.genai">IA generativa</li></ul>
           </div>
           <div class="skill-row">
-            <h3>Automatización y datos</h3>
-            <ul class="chips"><li>Automatización de procesos</li><li>Procesamiento de datos</li><li>Reportes</li></ul>
+            <h3 data-i18n="sk.auto">Automatización y datos</h3>
+            <ul class="chips"><li data-i18n="sk.proc">Automatización de procesos</li><li data-i18n="sk.data">Procesamiento de datos</li><li data-i18n="sk.reports">Reportes</li></ul>
           </div>
           <div class="skill-row">
-            <h3>Competencias</h3>
-            <ul class="chips"><li>Resolución de problemas</li><li>Pensamiento analítico</li><li>Depuración de código</li><li>Trabajo en equipo</li><li>Comunicación</li></ul>
+            <h3 data-i18n="sk.soft">Competencias</h3>
+            <ul class="chips"><li data-i18n="sk.problem">Resolución de problemas</li><li data-i18n="sk.analytic">Pensamiento analítico</li><li data-i18n="sk.debug">Depuración de código</li><li data-i18n="sk.team">Trabajo en equipo</li><li data-i18n="sk.comm">Comunicación</li></ul>
           </div>
           <div class="skill-row">
-            <h3>Idiomas</h3>
-            <ul class="chips"><li>Español · nativo</li><li>Inglés · B2</li><li>Portugués · B1</li></ul>
+            <h3 data-i18n="sk.lang">Idiomas</h3>
+            <ul class="chips"><li data-i18n="sk.es">Español · nativo</li><li data-i18n="sk.en">Inglés · B2</li><li data-i18n="sk.pt">Portugués · B1</li></ul>
           </div>
         </div>
       </div>
@@ -465,20 +492,20 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-num">07</span>
-          <h2 id="sobre-titulo">Sobre mí</h2>
+          <h2 id="sobre-titulo" data-i18n="about.title">Sobre mí</h2>
         </div>
         <div class="about">
           <div class="about-text reveal">
-            <p>Soy de Córdoba, Argentina. Estudié Programación en la UTN y me oriento al backend con Python y Django, sumando IA y automatización donde aportan.</p>
-            <p>Me gusta usar la tecnología para resolver problemas concretos, sobre todo en negocios chicos, que es donde más se nota. Dar clases particulares me enseñó a explicar cosas complejas de forma simple, y con Martotech aprendí a escuchar lo que necesita cada cliente.</p>
-            <p>Sigo aprendiendo todo el tiempo y busco un equipo donde crecer como desarrollador.</p>
+            <p data-i18n="about.p1">Soy de Córdoba, Argentina. Estudié Programación en la UTN y me oriento al backend con Python y Django, sumando IA y automatización donde aportan.</p>
+            <p data-i18n="about.p2">Me gusta usar la tecnología para resolver problemas concretos, sobre todo en negocios chicos, que es donde más se nota. Dar clases particulares me enseñó a explicar cosas complejas de forma simple, y con Martotech aprendí a escuchar lo que necesita cada cliente.</p>
+            <p data-i18n="about.p3">Sigo aprendiendo todo el tiempo y busco un equipo donde crecer como desarrollador.</p>
           </div>
           <aside class="now panel reveal" aria-labelledby="now-titulo">
-            <p class="kicker" id="now-titulo">Ahora mismo<span class="cursor" aria-hidden="true">_</span></p>
+            <p class="kicker" id="now-titulo"><span data-i18n="about.now">Ahora mismo</span><span class="cursor" aria-hidden="true">_</span></p>
             <ul>
-              <li>Preparando la presentación de mi TFI: <strong>Labutrack</strong></li>
-              <li>Desarrollando <strong>Pasá</strong>, para gimnasios</li>
-              <li>Llevando adelante <strong>Martotech</strong></li>
+              <li data-i18n="about.now1">Preparando la presentación de mi TFI: <strong>Labutrack</strong></li>
+              <li data-i18n="about.now2">Desarrollando <strong>Pasá</strong>, para gimnasios</li>
+              <li data-i18n="about.now3">Llevando adelante <strong>Martotech</strong></li>
             </ul>
           </aside>
         </div>
@@ -490,9 +517,9 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-num">08</span>
-          <h2 id="contacto-titulo">Contacto</h2>
+          <h2 id="contacto-titulo" data-i18n="contact.title">Contacto</h2>
         </div>
-        <p class="section-intro">¿Tenés una propuesta laboral o un proyecto para tu negocio? Escribime y lo charlamos.</p>
+        <p class="section-intro" data-i18n="contact.intro">¿Tenés una propuesta laboral o un proyecto para tu negocio? Escribime y lo charlamos.</p>
 
         <div class="contact">
           <form id="form-contacto" class="contact-form panel" novalidate>
@@ -501,47 +528,48 @@
 
             <div class="field-row">
               <div class="field">
-                <label for="f-nombre">Nombre</label>
-                <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" required aria-describedby="err-f-nombre">
+                <label for="f-nombre" data-i18n="f.name">Nombre</label>
+                <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre" data-i18n-attr="placeholder:f.name.ph" required aria-describedby="err-f-nombre">
                 <p class="field-error" id="err-f-nombre"></p>
               </div>
               <div class="field">
                 <label for="f-email">Email</label>
-                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="vos@email.com" required aria-describedby="err-f-email">
+                <input id="f-email" name="email" type="email" autocomplete="email" placeholder="vos@email.com" data-i18n-attr="placeholder:f.email.ph" required aria-describedby="err-f-email">
                 <p class="field-error" id="err-f-email"></p>
               </div>
             </div>
 
             <div class="field-row">
               <div class="field">
-                <label for="f-motivo">Motivo</label>
+                <label for="f-motivo" data-i18n="f.reason">Motivo</label>
+                <!-- El value queda en español para que los mails te lleguen siempre igual -->
                 <select id="f-motivo" name="motivo" required aria-describedby="err-f-motivo">
-                  <option value="" selected disabled>Elegí un motivo…</option>
-                  <option>Propuesta laboral</option>
-                  <option>Pedido de CV</option>
-                  <option>Sistema o app para mi negocio</option>
-                  <option>Clases particulares</option>
-                  <option>Consulta sobre Martotech</option>
+                  <option value="" selected disabled data-i18n="f.reason.ph">Elegí un motivo…</option>
+                  <option value="Propuesta laboral" data-i18n="f.reason.job">Propuesta laboral</option>
+                  <option value="Pedido de CV" data-i18n="f.reason.cv">Pedido de CV</option>
+                  <option value="Sistema o app para mi negocio" data-i18n="f.reason.biz">Sistema o app para mi negocio</option>
+                  <option value="Clases particulares" data-i18n="f.reason.lessons">Clases particulares</option>
+                  <option value="Consulta sobre Martotech" data-i18n="f.reason.martotech">Consulta sobre Martotech</option>
                 </select>
                 <p class="field-error" id="err-f-motivo"></p>
               </div>
               <div class="field">
-                <label for="f-asunto">Asunto</label>
-                <input id="f-asunto" name="asunto" type="text" placeholder="¿De qué se trata?" required aria-describedby="err-f-asunto">
+                <label for="f-asunto" data-i18n="f.subject">Asunto</label>
+                <input id="f-asunto" name="asunto" type="text" placeholder="¿De qué se trata?" data-i18n-attr="placeholder:f.subject.ph" required aria-describedby="err-f-asunto">
                 <p class="field-error" id="err-f-asunto"></p>
               </div>
             </div>
 
             <div class="field">
-              <label for="f-mensaje">Mensaje</label>
-              <textarea id="f-mensaje" name="mensaje" rows="5" placeholder="Contame un poco más…" required aria-describedby="err-f-mensaje"></textarea>
+              <label for="f-mensaje" data-i18n="f.message">Mensaje</label>
+              <textarea id="f-mensaje" name="mensaje" rows="5" placeholder="Contame un poco más…" data-i18n-attr="placeholder:f.message.ph" required aria-describedby="err-f-mensaje"></textarea>
               <p class="field-error" id="err-f-mensaje"></p>
             </div>
 
             <div class="form-foot">
               <p id="form-estado" class="form-estado" role="status" aria-live="polite"></p>
               <button class="btn btn-primary" type="submit" id="form-btn">
-                <span class="btn-label">Enviar mensaje</span>
+                <span class="btn-label" data-i18n="f.send">Enviar mensaje</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
               </button>
             </div>
@@ -549,17 +577,17 @@
 
           <aside class="contact-aside">
             <div class="note">
-              <p class="kicker">¿Buscás mi CV?</p>
-              <p>Elegí <strong>“Pedido de CV”</strong> en el formulario y te lo mando por mail.</p>
+              <p class="kicker" data-i18n="contact.cv.h">¿Buscás mi CV?</p>
+              <p data-i18n="contact.cv.p">Elegí <strong>“Pedido de CV”</strong> en el formulario y te lo mando por mail.</p>
             </div>
             <div class="note">
-              <p class="kicker">Directo</p>
-              <p>También podés escribirme a <a class="text-link" href="mailto:martindellamaggiora152@gmail.com">martindellamaggiora152@gmail.com</a>.</p>
+              <p class="kicker" data-i18n="contact.direct.h">Directo</p>
+              <p data-i18n="contact.direct.p">También podés escribirme a <a class="text-link" href="mailto:martindellamaggiora152@gmail.com">martindellamaggiora152@gmail.com</a>.</p>
             </div>
           </aside>
         </div>
 
-        <p class="kicker">Redes</p>
+        <p class="kicker" data-i18n="contact.social">Redes</p>
         <ul class="redes">
           <li><a class="red" href="mailto:martindellamaggiora152@gmail.com">
             <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
