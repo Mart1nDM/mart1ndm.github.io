@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5B3DF5">
+<title>Pasá · Demo para gimnasios</title>
+<meta name="description" content="Asistencia y cuotas del gimnasio con QR, sin hardware. Demo interactiva.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%235B3DF5%22/%3E%3Crect x=%2211%22 y=%2231%22 width=%2210%22 height=%2210%22 rx=%222%22 fill=%22%23C6F432%22/%3E%3Crect x=%2222%22 y=%2242%22 width=%2210%22 height=%2210%22 rx=%222%22 fill=%22%23C6F432%22/%3E%3Crect x=%2233%22 y=%2231%22 width=%2210%22 height=%2210%22 rx=%222%22 fill=%22%23C6F432%22/%3E%3Crect x=%2244%22 y=%2220%22 width=%2210%22 height=%2210%22 rx=%222%22 fill=%22%23C6F432%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an interactive demo a gym owner opens from Instagram
+   IDEA the paper attendance card turned into a phone pass, with a guided four-step tour
+   PICTURE working phones (alumno QR, instructor scanner), owner panel and sign-ups
+   COLOUR Pasá brand: violet #5B3DF5 leads, lime #C6F432 accent, black #121212, white; green/red/amber only for cuota state
+   TYPE Poppins 800 display + Inter text
+   LAYOUT tabs on top; laptop: phone left + explanation/log right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0e14);--ink:light-dark(#121212,#f1effa);--mute:light-dark(#5d5a6b,#a9a5bb);--line:light-dark(#e6e3f0,#272436);--panel:light-dark(#f4f2fc,#18162a);--g:light-dark(#0f8a52,#3fd68f);--gs:light-dark(#e3f8ee,#12301f);--r:light-dark(#d0353a,#ff6b6e);--rs:light-dark(#fdeaea,#3a1719);--y:light-dark(#a86400,#f5a524);--ys:light-dark(#fdf3e0,#35280f);--v:#5B3DF5;--vt:light-dark(#5B3DF5,#a493ff);--vl:light-dark(#EEEBFF,#231d4a);--l:#C6F432;--k:#121212;--phone:#0b0a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--v);color:#fff;padding-block:22px 0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+header .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{height:44px;width:auto;display:block}
+.intro{display:grid;gap:20px 40px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:900px){.intro{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}}
+.intro h1{font:800 clamp(30px,4.4vw,48px)/1.05 Poppins,sans-serif;letter-spacing:-.02em;color:#fff}
+.intro p{margin:10px 0 0;color:#e6e0ff;font-size:17px;max-width:56ch}
+.how{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.how li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:15px}
+.how i{font:800 14px/1 Poppins,sans-serif;font-style:normal;background:var(--l);color:var(--k);width:28px;height:28px;border-radius:7px;display:grid;place-items:center}
+.tour{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--vl);border-radius:16px;padding:14px 18px;margin-bottom:28px}
+.tour p{margin:0;max-width:72ch}
+.tour b{font-family:Poppins,sans-serif}
+.tour .nav{display:flex;gap:8px}
+.cta{background:var(--k);color:#fff;border-radius:22px;padding:clamp(22px,4vw,40px);margin-top:44px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cta{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}}
+.cta h2{font:800 clamp(26px,3.4vw,38px)/1.08 Poppins,sans-serif;color:#fff}
+.cta p{margin:10px 0 0;color:#d6d3e2}
+.cta ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cta li{display:flex;gap:10px;align-items:center}
+.cta li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--l);flex:none}
+.fund{display:inline-block;margin-top:14px;background:var(--l);color:var(--k);font-weight:700;border-radius:99px;padding:8px 14px}
+header h1{font-size:clamp(28px,4vw,40px);color:#fff}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.tabs{display:flex;gap:4px;margin-top:26px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;scroll-snap-align:start}
+@media(max-width:600px){.tabs{margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}.tabs button{padding:12px 14px;font-size:14px}.tour{padding:12px 14px;font-size:15px}.tour .nav{width:100%}.tour .nav .btn{flex:1}.intro p{font-size:16px}.how li{font-size:14px}.view{gap:24px}}
+.tabs button{font:600 15px Inter,sans-serif;border:0;background:transparent;color:#fff;opacity:.8;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs button:hover{opacity:1}
+.note{font-size:13px;color:#fff;opacity:.8}
+.view{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.view.two{grid-template-columns:360px minmax(0,1fr)}}
+.phone{width:100%;max-width:340px;margin:0 auto;align-self:start;background:var(--phone);border-radius:40px;padding:12px;box-shadow:0 1px 0 #333 inset}
+.screen{background:#fff;color:#121212;border-radius:30px;min-height:600px;overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;font:600 12px Inter,sans-serif;padding:10px 22px 6px;color:#121212}
+.scr-h{padding:8px 20px 14px}
+.scr-h small{color:#5d5a6b;font-size:13px}
+.scr-h b{display:block;font:700 22px Poppins,sans-serif;letter-spacing:-.02em}
+.qrbox{margin:0 20px;border-radius:20px;padding:16px;background:#EEEBFF;display:grid;place-items:center}
+.qrbox svg{width:190px;height:190px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--gs);color:var(--g)}.pill.bad{background:var(--rs);color:var(--r)}.pill.warn{background:var(--ys);color:var(--y)}
+.screen .pill.ok{background:#e3f8ee;color:#0f7a48}.screen .pill.bad{background:#fdeaea;color:#c4272d}.screen .pill.warn{background:#fdf3e0;color:#9a5c00}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 20px}
+.facts div{background:#f4f2fc;border-radius:14px;padding:10px 12px}
+.facts small{display:block;color:#5d5a6b;font-size:13px}
+.facts b{font:700 20px Poppins,sans-serif}
+.dots{display:flex;flex-wrap:wrap;gap:5px;padding:0 20px 8px}
+.dots i{width:18px;height:18px;border-radius:5px;background:#e6e3f0}
+.dots i.on{background:#5B3DF5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+.btn.mp{background:#009ee3;color:#fff}.btn.wa{background:#1fa855;color:#fff}.btn.g{background:var(--v);color:#fff}.btn.lime{background:var(--l);color:var(--k)}.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.tabs button:focus-visible,select:focus-visible{outline:3px solid #C6F432;outline-offset:2px;box-shadow:0 0 0 5px #121212}
+.screen .btn{margin:auto 20px 20px}
+.side h2{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+.side p{color:var(--mute);max-width:62ch;margin:0 0 16px}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%;max-width:360px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.cam{margin:0 20px;flex:1;min-height:300px;border-radius:22px;background:#121212;position:relative;display:grid;place-items:center;overflow:hidden;color:#fff;text-align:center;padding:20px}
+.cam .frame{position:absolute;inset:40px;border:3px dashed rgba(255,255,255,.35);border-radius:18px}
+.cam .laser{position:absolute;left:44px;right:44px;height:2px;background:#C6F432;top:50%;box-shadow:0 0 12px #C6F432;animation:scan 2s ease-in-out infinite alternate}
+@keyframes scan{from{top:30%}to{top:70%}}
+@media(prefers-reduced-motion:reduce){.cam .laser{animation:none}}
+.cam.ok{background:#16C172}.cam.bad{background:#E5484D}
+.cam.ok .frame,.cam.bad .frame,.cam.ok .laser,.cam.bad .laser{display:none}
+.res{position:relative;z-index:1}
+.res .big{font:800 34px/1.05 Poppins,sans-serif;letter-spacing:-.02em;margin:6px 0}
+.res .sm{font-size:15px;opacity:.92}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px}
+.who button{text-align:left;font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;border-radius:12px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.who button:hover{border-color:var(--v)}
+.who i{width:10px;height:10px;border-radius:50%;flex:none}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.log time{color:var(--mute);font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi small{color:var(--mute);font-size:14px;display:block}
+.kpi b{font:800 clamp(28px,3.4vw,38px)/1.1 Poppins,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+h3{font-size:20px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td .btn{padding:8px 12px;min-height:38px;font-size:14px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.bar div{height:22px;border-radius:6px;background:var(--v)}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}
+.push{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px}
+.push .ic{width:32px;height:32px;border-radius:8px;background:#5B3DF5;color:#C6F432;display:grid;place-items:center;font:800 16px Poppins,sans-serif}
+.push small{color:var(--mute);font-size:13px}
+.mail{margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.mail small{display:block;color:var(--mute);font-size:13px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.nt{margin:0 12px 6px;background:#EEEBFF;border-radius:14px;padding:10px 12px;font-size:13px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.nt .ic{width:28px;height:28px;border-radius:7px;background:#5B3DF5;color:#C6F432;display:grid;place-items:center;font:800 14px Poppins,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#121212;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
+.adm{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.adm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.adm .panel p.m{margin:0 0 14px;color:var(--mute);font-size:15px}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.fld label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.fld input,.fld select{width:100%;max-width:none;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.fld input:focus-visible{outline:3px solid #f0b54a;outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:12px 0}
+.chk input{width:20px;height:20px;margin:2px 0 0;flex:none}
+.done{margin-top:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.done svg{width:96px;height:96px;background:#EEEBFF;border-radius:8px;padding:4px}
+.done .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.done .btn{padding:8px 12px;min-height:38px;font-size:14px}
+.pend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pend li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.pend li small{color:var(--mute);display:block}
+.pend .acts{display:flex;gap:6px}
+.pend .btn{padding:8px 12px;min-height:38px;font-size:14px}
+.rec{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.rec{grid-template-columns:200px minmax(0,1fr)}}
+.poster{background:#fff;color:#121212;border:2px solid #5B3DF5;border-radius:16px;padding:14px;text-align:center;align-self:start}
+.poster b{display:block;font:800 19px/1.1 Poppins,sans-serif;letter-spacing:-.02em;margin-bottom:8px}
+.poster svg{width:150px;height:150px}
+.poster small{display:block;font-size:13px;color:#5d5a6b;margin-top:6px}
+.err{color:var(--r);font-size:14px;margin:8px 0 0}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <svg class="logo" viewBox="0 0 260 80" role="img" aria-label="Pasá"><g transform="translate(8 8)"><rect width="64" height="64" rx="16" fill="#121212"/><rect x="11" y="31" width="10" height="10" rx="2" fill="#C6F432"/><rect x="22" y="42" width="10" height="10" rx="2" fill="#C6F432"/><rect x="33" y="31" width="10" height="10" rx="2" fill="#C6F432"/><rect x="44" y="20" width="10" height="10" rx="2" fill="#C6F432"/></g><text x="86" y="62" font-family="Poppins,sans-serif" font-weight="800" font-size="56" letter-spacing="-1.5" fill="#fff">pasa</text><rect x="203" y="10" width="11" height="11" rx="2" fill="#C6F432"/></svg>
+      <div class="note">Demo con datos de ejemplo · Gimnasio Demo</div>
+    </div>
+    <div class="intro">
+      <div><h1>Chau tarjetitas de cartón: cada alumno entra con su QR</h1>
+      <p>El profe lo escanea con su propio celular, en cualquier puerta, y ve al instante si la cuota está al día. Sin molinetes, sin planillas y sin apps que bajar. Esta demo es para tocar: probá todo lo que quieras, no se cobra ni se envía nada.</p></div>
+      <ol class="how"><li><i>1</i>El alumno muestra su QR, en el celu o impreso en la tarjeta</li><li><i>2</i>El profe escanea: verde pasa, rojo va a recepción</li><li><i>3</i>Al que se le vence la cuota le llega un aviso con link de pago</li><li><i>4</i>El dueño ve quién debe y cuánto entró, desde el celu</li></ol>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="alumno" aria-selected="true">1. Alumno</button>
+      <button role="tab" data-v="instructor" aria-selected="false">2. Instructor en la puerta</button>
+      <button role="tab" data-v="duenio" aria-selected="false">3. Panel del dueño</button>
+      <button role="tab" data-v="altas" aria-selected="false">4. Altas de alumnos</button>
+    </nav>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+<div class="tour" id="tour"><p id="tourTxt"></p><div class="nav"><button class="btn ghost" id="tPrev">Anterior</button><button class="btn g" id="tNext">Siguiente paso</button></div></div>
+
+<section id="v-alumno" class="view two">
+  <div class="phone"><div class="screen" id="alScreen"></div></div>
+  <div class="side">
+    <h2>La tarjetita, pero en el celular</h2>
+    <p>Cada alumno tiene un QR personal. Lo muestra en el celu o lo lleva impreso en la misma tarjeta de papel de siempre. Ve cuándo vence su cuota, cuántas clases le quedan por recuperar y paga desde ahí con Mercado Pago.</p>
+    <label class="f" for="alSel">Ver como</label>
+    <select id="alSel"></select>
+    <div class="panel" style="margin-top:20px">
+      <b>Qué cambia para el gimnasio</b>
+      <p style="margin:6px 0 0">Nadie tiene que completar ni controlar planillas. La fecha de vencimiento y las clases tomadas se actualizan solas cada vez que el profe escanea, y el pago se acredita sin que recepción toque nada.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-instructor" class="view two" hidden>
+  <div class="phone"><div class="screen">
+    <div class="sb"><span>18:05</span><span>Puerta <span id="doorLbl">1</span></span></div>
+    <div class="scr-h"><small>Modo instructor</small><b>Escaneá el QR del alumno</b></div>
+    <div class="cam" id="cam"><div class="frame"></div><div class="laser"></div><div class="res" id="camRes"><div class="sm">Apuntá la cámara al QR<br>o elegí un alumno a la derecha</div></div></div>
+    <button class="btn ghost" id="camReset" style="margin:16px 20px 20px">Siguiente alumno</button>
+  </div></div>
+  <div class="side">
+    <h2>Verde pasa, rojo va a recepción</h2>
+    <p>El profe usa su propio celular en cualquiera de las puertas. Al escanear ve al instante si la cuota está al día, y la asistencia queda registrada con día, hora y puerta. No hay que instalar molinetes ni lectores.</p>
+    <label class="f" for="doorSel">Puerta donde está el profe</label>
+    <select id="doorSel"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    <p style="margin:18px 0 8px;color:var(--ink);font-weight:600">Simulá que llega un alumno:</p>
+    <div class="who" id="who"></div>
+    <h3 style="margin-top:24px">Asistencias de hoy</h3>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+
+<section id="v-duenio" class="view" hidden>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end">
+    <div><h2 style="font-size:clamp(28px,3.4vw,40px)" id="ownTitle"></h2><p style="color:var(--mute);margin:6px 0 0">Diciembre 2026 · se actualiza con cada pago y cada escaneo</p></div>
+    <button class="btn g" id="waAll">Avisar a todos los vencidos</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div>
+      <h3>Cuotas vencidas o por vencer</h3>
+      <div class="scroll"><table class="stack" id="tMor"><thead><tr><th>Alumno</th><th>Estado</th><th>Vence</th><th>Monto</th><th></th></tr></thead><tbody></tbody></table></div>
+      <h3 style="margin-top:28px">Clases para recuperar antes del vencimiento</h3>
+      <div class="scroll"><table class="stack" id="tRec"><thead><tr><th>Alumno</th><th>Tomadas</th><th>Le quedan</th><th>Días hasta vencer</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div style="display:grid;gap:20px;align-content:start">
+      <div class="panel"><h3>Asistencias de la semana por puerta</h3><div class="bars" id="bars"></div></div>
+      <div class="panel">
+        <h3>Avisos automáticos, sin costo por mensaje</h3>
+        <div class="ch"><span class="pill ok">Notificación en el celu</span><span class="pill ok">Email de respaldo</span><span class="pill ok">Aviso al escanear</span></div>
+        <p style="margin:0 0 12px;color:var(--mute);font-size:15px">Salen solos 3 días antes del vencimiento y el día que vence, con el link de pago. Si el alumno no activó las notificaciones, le llega por email.</p>
+        <div class="push"><div class="ic">P</div><div><small>Pasá · ahora</small><br><b id="pushT"></b><br><span id="pushB"></span></div></div>
+        <div class="mail"><small>Email de respaldo · De: Gimnasio Demo</small><b id="mailS"></b></div>
+        <p style="margin:12px 0 0;color:var(--mute);font-size:14px">¿Querés hablarle directo? El botón WhatsApp abre el chat desde el número del gimnasio con el mensaje ya escrito: solo tocás enviar. Sin API ni costo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-altas" class="view" hidden>
+  <div><h2 style="font-size:clamp(28px,3.4vw,40px)">Altas de alumnos, sin depender de nadie</h2><p style="color:var(--mute);margin:6px 0 0;max-width:70ch">El gimnasio suma alumnos de tres formas: los carga a mano, los deja anotarse solos con el QR de recepción, o los trae todos juntos desde su planilla al arrancar. Solo se piden los datos necesarios: nombre, DNI, teléfono y email.</p></div>
+  <div class="adm">
+    <div class="panel">
+      <h3>Alta manual</h3>
+      <p class="m">Para el que se anota en el mostrador. Al guardar, el QR queda listo al instante.</p>
+      <form id="fMan" novalidate>
+        <div class="fgrid">
+          <div class="fld"><label for="mNom">Nombre y apellido</label><input id="mNom" autocomplete="off" placeholder="Ej.: Paula Romero"></div>
+          <div class="fld"><label for="mDni">DNI</label><input id="mDni" inputmode="numeric" placeholder="Ej.: 40123456"></div>
+          <div class="fld"><label for="mTel">Teléfono</label><input id="mTel" inputmode="tel" placeholder="Ej.: 351 555-0123"></div>
+          <div class="fld"><label for="mMail">Email</label><input id="mMail" type="email" placeholder="Ej.: paula@ejemplo.com"></div>
+          <div class="fld"><label for="mPlan">Plan</label><select id="mPlan"><option>3 veces por semana</option><option>2 veces por semana</option><option>Pase libre</option></select></div>
+        </div>
+        <p class="err" id="mErr" hidden></p>
+        <button class="btn g" style="margin-top:14px">Guardar y generar QR</button>
+      </form>
+      <div id="mDone"></div>
+    </div>
+    <div class="panel">
+      <h3>Pendientes de aprobación <span class="pill warn" id="pCount"></span></h3>
+      <p class="m">Los que se anotaron solos con el QR de recepción. El dueño aprueba con un toque y al alumno le llega su QR por email.</p>
+      <ul class="pend" id="pend"></ul>
+    </div>
+    <div class="panel">
+      <h3>QR de inscripción para recepción</h3>
+      <p class="m">Se imprime una vez y se pega en la entrada. El alumno nuevo lo escanea, completa sus datos y queda esperando aprobación.</p>
+      <div class="rec">
+        <div class="poster"><b>¿Sos nuevo? Anotate acá</b><span id="posterQr"></span><small>Gimnasio Demo · Escaneá con la cámara</small></div>
+        <form id="fSelf" novalidate>
+          <div style="font-weight:600;margin-bottom:8px">Así lo ve el alumno al escanear:</div>
+          <div class="fgrid">
+            <div class="fld"><label for="sNom">Nombre y apellido</label><input id="sNom" autocomplete="off"></div>
+            <div class="fld"><label for="sDni">DNI</label><input id="sDni" inputmode="numeric"></div>
+            <div class="fld"><label for="sTel">Teléfono</label><input id="sTel" inputmode="tel"></div>
+            <div class="fld"><label for="sMail">Email</label><input id="sMail" type="email"></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="sOk"><span>Acepto que Gimnasio Demo use estos datos solo para gestionar mi cuota y mi asistencia.</span></label>
+          <p class="err" id="sErr" hidden></p>
+          <button class="btn g">Enviar solicitud</button>
+        </form>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Carga inicial desde planilla</h3>
+      <p class="m">La hacemos nosotros al arrancar: el gimnasio nos pasa su Excel, Google Sheets o lista, y en la videollamada ya tiene a todos sus alumnos con QR.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Nombre y apellido</th><th>DNI</th><th>Teléfono</th><th>Vence</th></tr></thead><tbody>
+        <tr><td data-l="Nombre">Paula Romero</td><td data-l="DNI" class="n">40.123.456</td><td data-l="Teléfono" class="n">351 555-0110</td><td data-l="Vence" class="n">10 dic</td></tr>
+        <tr><td data-l="Nombre">Diego Luna</td><td data-l="DNI" class="n">38.774.201</td><td data-l="Teléfono" class="n">351 555-0127</td><td data-l="Vence" class="n">14 dic</td></tr>
+        <tr><td data-l="Nombre">Abril Torres</td><td data-l="DNI" class="n">45.002.318</td><td data-l="Teléfono" class="n">sin dato</td><td data-l="Vence" class="n">18 dic</td></tr>
+      </tbody></table></div>
+      <button class="btn g" id="imp" style="margin-top:14px">Importar 78 alumnos de la planilla</button>
+      <div id="impRes"></div>
+    </div>
+  </div>
+</section>
+
+<div style="display:flex;justify-content:center;margin-top:32px"><button class="btn g" id="tNext2" style="min-width:min(100%,320px)">Siguiente paso</button></div>
+<section class="cta">
+  <div><h2>¿Lo probamos en tu gimnasio?</h2><p>Te cargo todos tus alumnos, lo configuramos juntos en una videollamada y lo usás 30 días sin pagar nada. Si no te sirve, lo dejás y listo: las tarjetas de papel pueden seguir de respaldo.</p><span class="fund">Precio fundador: $70.000 por mes durante 6 meses</span></div>
+  <ul><li>30 días gratis, sin permanencia</li><li>Carga de alumnos y capacitación incluidas</li><li>Funciona en cualquier celular</li><li>Respondé el mensaje por donde te llegó este link y coordinamos 15 minutos</li></ul>
+</section>
+<footer style="margin-top:36px">Demo con datos ficticios. Los pagos, el escaneo y los avisos están simulados: no se cobra ni se envía nada.</footer>
+</div></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const HOY=new Date(2026,11,1);
+const DAY=864e5;
+const CUOTA=50000, PLAN=12;
+const d=(n)=>new Date(HOY.getTime()+n*DAY);
+const fmt=(x)=>x.toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+const money=(n)=>'$ '+n.toLocaleString('es-AR');
+const S=[
+ ['Lucía Fernández',12,7,'5493516000101'],['Matías Gómez',-4,9,''],['Sofía Ledesma',2,10,''],['Joaquín Paz',20,3,''],
+ ['Valentina Ríos',-9,11,''],['Nicolás Herrera',1,6,''],['Camila Sosa',25,2,''],['Agustín Molina',-2,8,''],
+ ['Martina Quiroga',15,5,''],['Tomás Bustos',8,4,''],['Florencia Díaz',-15,12,''],['Lautaro Acosta',28,1,'']
+].map((r,i)=>({id:i,name:r[0],vence:d(r[1]),usadas:r[2]}));
+const state=(s)=>{const days=Math.round((s.vence-HOY)/DAY);return days<0?'bad':days<=3?'warn':'ok'};
+const days=(s)=>Math.round((s.vence-HOY)/DAY);
+const label=(s)=>{const k=state(s),n=days(s);return k==='bad'?`Vencida hace ${-n} día${-n===1?'':'s'}`:k==='warn'?(n===0?'Vence hoy':`Vence en ${n} día${n===1?'':'s'}`):'Al día'};
+let paid=4*CUOTA*0+0;
+const log=[
+ {t:'17:51',id:1,door:3,ok:false},{t:'17:46',id:3,door:1,ok:true},{t:'17:42',id:0,door:2,ok:true}
+];
+let doors=[41,36,22,29];
+let income=CUOTA*62;
+const $=(q)=>document.querySelector(q);
+const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const pillHtml=(s)=>`<span class="pill ${state(s)}">${state(s)==='ok'?'●':state(s)==='bad'?'✕':'!'} ${label(s)}</span>`;
+
+function qr(seed){
+  let s=seed*7919+17;const R=()=>(s=s*16807%2147483647)/2147483647;
+  const N=25,c=190/N;let out='';
+  const finder=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#121212"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#f3f7f5"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#121212"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if((x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9))continue;
+    if(R()>.52)out+=`<rect x="${x*c}" y="${y*c}" width="${c+.3}" height="${c+.3}" fill="#121212"/>`;
+  }
+  return `<svg viewBox="0 0 190 190" role="img" aria-label="QR de ejemplo">${out}${finder(0,0)}${finder(N-7,0)}${finder(0,N-7)}</svg>`;
+}
+
+function renderAlumno(){
+  const s=S[+$('#alSel').value];
+  const left=Math.max(PLAN-s.usadas,0);
+  const k=state(s);
+  $('#alScreen').innerHTML=`<div class="sb"><span>18:05</span><span>Pasá</span></div>
+  ${k!=='ok'?`<div class="nt"><div class="ic">P</div><div><b>${k==='bad'?'Tu cuota venció':'Tu cuota vence pronto'}</b><br>Pagala en 1 minuto con Mercado Pago</div></div>`:''}
+  <div class="scr-h"><small>Gimnasio Demo · Plan 3 veces por semana</small><b>${esc(s.name)}</b><div style="margin-top:8px">${pillHtml(s)}</div></div>
+  <div class="qrbox">${qr(s.id+1)}</div>
+  <div class="facts"><div><small>Vencimiento</small><b>${fmt(s.vence)}</b></div><div><small>Clases por recuperar</small><b>${k==='bad'?0:left} de ${PLAN}</b></div></div>
+  <div class="dots" aria-label="Clases tomadas">${Array.from({length:PLAN},(_,i)=>`<i class="${i<s.usadas?'on':''}"></i>`).join('')}</div>
+  <div style="padding:0 20px 10px;font-size:13px;color:#5d5a6b">${k==='bad'?'Las clases no tomadas se perdieron al vencer la cuota.':'Podés recuperar clases hasta el '+fmt(s.vence)+'.'}</div>
+  ${k==='ok'?`<button class="btn g" disabled style="opacity:.6;cursor:default">Cuota al día ✓</button>`:`<button class="btn mp" id="payBtn">Pagar ${money(CUOTA)} con Mercado Pago</button>`}`;
+  const b=$('#payBtn');if(b)b.onclick=()=>pay(s.id);
+}
+function pay(id){
+  const s=S[id];const base=s.vence<HOY?HOY:s.vence;s.vence=new Date(base.getTime()+30*DAY);s.usadas=0;income+=CUOTA;
+  toast(`Pago simulado acreditado: ${s.name} vence ahora el ${fmt(s.vence)}`);renderAll();
+}
+function scan(id){
+  const s=S[id];const ok=state(s)!=='bad';const door=+$('#doorSel').value;
+  const cam=$('#cam');cam.className='cam '+(ok?'ok':'bad');
+  $('#camRes').innerHTML=ok?`<div class="sm">${esc(s.name)}</div><div class="big">Pasá ✓</div><div class="sm">${label(s)} · vence ${fmt(s.vence)}<br>Clase ${Math.min(s.usadas+1,PLAN)} de ${PLAN} registrada${state(s)==='warn'?'<br><b>Recordale que vence pronto</b>':''}</div>`:`<div class="sm">${esc(s.name)}</div><div class="big">Cuota vencida</div><div class="sm">${label(s)}<br>Ya recibió el aviso en su celular<br>Derivar a recepción para regularizar</div>`;
+  if(ok){s.usadas=Math.min(s.usadas+1,PLAN);doors[door-1]++}
+  const now=new Date();log.unshift({t:now.toTimeString().slice(0,5),id,door,ok});
+  renderAll(false);
+}
+function renderInstr(){
+  $('#doorLbl').textContent=$('#doorSel').value;
+  $('#who').innerHTML=S.map(s=>`<button data-id="${s.id}"><span>${esc(s.name)}</span><i style="background:var(--${state(s)==='bad'?'r':state(s)==='warn'?'y':'g'})"></i></button>`).join('');
+  $('#log').innerHTML=log.slice(0,8).map(l=>`<li><time>${l.t}</time><span>${esc(S[l.id].name)} · puerta ${l.door}</span><span class="pill ${l.ok?'ok':'bad'}">${l.ok?'Ingresó':'Rechazado'}</span></li>`).join('');
+}
+function waText(s){return `Hola ${s.name.split(' ')[0]}! 👋 Te escribimos de Gimnasio Demo. Tu cuota ${state(s)==='bad'?'venció el '+fmt(s.vence):'vence el '+fmt(s.vence)}.\nPodés pagarla en 1 minuto desde acá: mpago.la/demo-${s.id+100}\nSi ya pagaste, ignorá este mensaje. ¡Te esperamos!`}
+function renderOwner(){
+  const bad=S.filter(s=>state(s)==='bad'),warn=S.filter(s=>state(s)==='warn');
+  const total=140, scaled=Math.round(bad.length/S.length*total);
+  $('#ownTitle').textContent=bad.length?`${bad.length} cuotas vencidas: ${money(bad.length*CUOTA)} por cobrar`:'Todas las cuotas al día';
+  const asis=doors.reduce((a,b)=>a+b,0);
+  $('#kpis').innerHTML=[
+   ['Recaudado en el mes',money(income),'cobrado al '+fmt(HOY)],
+   ['Alumnos activos',78,`${bad.length} con la cuota vencida`],
+   ['Por vencer en 3 días',warn.length,'ya tienen el recordatorio programado'],
+   ['Asistencias esta semana',asis,'escaneos en las 4 puertas']
+  ].map(k=>`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><br><span>${k[2]}</span></div>`).join('');
+  $('#tMor tbody').innerHTML=[...bad,...warn].sort((a,b)=>a.vence-b.vence).map(s=>`<tr><td data-l="Alumno">${esc(s.name)}</td><td data-l="Estado">${pillHtml(s)}</td><td data-l="Vence" class="n">${fmt(s.vence)}</td><td data-l="Monto" class="n">${money(CUOTA)}</td><td data-l=""><a class="btn wa" data-wa="${s.id}" href="https://wa.me/?text=${encodeURIComponent(waText(s))}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join('')||'<tr><td colspan="5">No hay cuotas vencidas. 🎉</td></tr>';
+  $('#tRec tbody').innerHTML=S.filter(s=>state(s)!=='bad'&&s.usadas<PLAN).sort((a,b)=>a.vence-b.vence).slice(0,6).map(s=>`<tr><td data-l="Alumno">${esc(s.name)}</td><td data-l="Tomadas" class="n">${s.usadas} de ${PLAN}</td><td data-l="Le quedan" class="n"><b>${PLAN-s.usadas}</b></td><td data-l="Días hasta vencer" class="n">${days(s)}</td></tr>`).join('');
+  const mx=Math.max(...doors);
+  $('#bars').innerHTML=doors.map((v,i)=>`<div class="bar"><span>Puerta ${i+1}</span><div style="width:${v/mx*100}%"></div><b>${v}</b></div>`).join('');
+  const first=bad[0]||warn[0]||S[0];preview(first);
+}
+function preview(s){const v=state(s)==='bad';$('#pushT').textContent=v?'Tu cuota venció el '+fmt(s.vence):'Tu cuota vence el '+fmt(s.vence);$('#pushB').textContent='Hola '+s.name.split(' ')[0]+', pagala en 1 minuto con Mercado Pago.';$('#mailS').textContent=(v?'Tu cuota venció':'Tu cuota está por vencer')+': pagala desde este link'}
+function renderAll(resetCam=true){renderAlumno();renderInstr();renderOwner()}
+
+$('#alSel').innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)} · ${label(s)}</option>`).join('');
+$('#alSel').value='1';
+$('#alSel').onchange=renderAlumno;
+$('#doorSel').onchange=renderInstr;
+$('#who').onclick=(e)=>{const b=e.target.closest('button');if(b)scan(+b.dataset.id)};
+$('#camReset').onclick=()=>{$('#cam').className='cam';$('#camRes').innerHTML='<div class="sm">Apuntá la cámara al QR<br>o elegí un alumno a la derecha</div>'};
+document.addEventListener('click',(e)=>{const w=e.target.closest('[data-wa]');if(w){const s=S[+w.dataset.wa];preview(s);toast('Se abre WhatsApp con el mensaje listo para '+s.name)}});
+$('#waAll').onclick=()=>{const n=S.filter(s=>state(s)==='bad').length;toast(n?`${n} avisos simulados por notificación y email, con link de pago`:'No hay cuotas vencidas')};
+
+const TOUR={alumno:['Paso 1 de 4 · El alumno','Así ve su cuota cada alumno. Probá: elegí a Matías Gómez, que está vencido, y tocá Pagar. Pasa a estar al día al instante.'],
+instructor:['Paso 2 de 4 · El profe en la puerta','Probá: tocá un nombre con punto rojo y después uno con punto verde. Así se ve en el celular del profe.'],
+duenio:['Paso 3 de 4 · El dueño','Todo lo que entra y lo que falta cobrar. Tocá WhatsApp en un alumno vencido: se abre con el mensaje ya escrito.'],
+altas:['Paso 4 de 4 · Alumnos nuevos','Anotate vos con el formulario del cartel de recepción y después aprobate en Pendientes. Así de simple se suma alguien.']};
+const ORDER=['alumno','instructor','duenio','altas'];let cur='alumno';
+function tour(v){cur=v;const t=TOUR[v];$('#tourTxt').innerHTML='<b>'+t[0]+'.</b> '+t[1];const i=ORDER.indexOf(v);$('#tPrev').hidden=i===0;$('#tNext').textContent=i===3?'Volver al inicio':'Siguiente paso';const n2=$('#tNext2');if(n2)n2.textContent=i===3?'Volver al paso 1':'Siguiente paso: '+TOUR[ORDER[i+1]][0].split('· ')[1]}
+const go=(v)=>{show(v);try{history.replaceState(null,'','#'+v)}catch(e){};$('#tour').scrollIntoView({block:'start'})};
+$('#tNext').onclick=()=>{const i=ORDER.indexOf(cur);go(ORDER[(i+1)%4])};
+$('#tNext2').onclick=()=>$('#tNext').click();
+$('#tPrev').onclick=()=>{const i=ORDER.indexOf(cur);go(ORDER[Math.max(i-1,0)])};
+const tabs=[...document.querySelectorAll('.tabs button')];
+const show=(v)=>{tour(v);tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));const at=tabs.find(t=>t.dataset.v===v);if(at){const n=at.parentElement;n.scrollLeft=Math.max(at.offsetLeft-n.offsetLeft-24,0)}['alumno','instructor','duenio','altas'].forEach(k=>$('#v-'+k).hidden=k!==v);
+  const opts=[...$('#alSel').options];opts.forEach(o=>o.textContent=S[+o.value].name+' · '+label(S[+o.value]))};
+tabs.forEach(t=>t.onclick=()=>{show(t.dataset.v);try{history.replaceState(null,'','#'+t.dataset.v)}catch(e){}});
+const h=location.hash.slice(1);show(['alumno','instructor','duenio','altas'].includes(h)?h:'alumno');
+renderAll();
+let pend=[{name:'Rocío Villalba',dni:'41.233.870',tel:'351 555-0148'},{name:'Bruno Cáceres',dni:'44.910.215',tel:'351 555-0193'}];
+function rebuildSel(){const v=$('#alSel').value;$('#alSel').innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)} · ${label(s)}</option>`).join('');$('#alSel').value=v}
+function addMember(name){const id=S.length;S.push({id,name,vence:d(30),usadas:0});rebuildSel();renderAll();return S[id]}
+function renderPend(){$('#pCount').textContent=pend.length;$('#pend').innerHTML=pend.length?pend.map((p,i)=>`<li><div><b>${esc(p.name)}</b><small>DNI ${esc(p.dni)} · ${esc(p.tel)}</small></div><div class="acts"><button class="btn g" data-ap="${i}">Aprobar</button><button class="btn ghost" data-rj="${i}">Rechazar</button></div></li>`).join(''):'<li><span>No hay solicitudes pendientes.</span></li>'}
+const val=(ids)=>ids.map(i=>$('#'+i).value.trim());
+$('#posterQr').innerHTML=qr(999);
+$('#fMan').onsubmit=(e)=>{e.preventDefault();const [n,dn,t,m]=val(['mNom','mDni','mTel','mMail']);const er=$('#mErr');
+  if(!n||!dn||!t){er.textContent='Completá nombre, DNI y teléfono.';er.hidden=false;return}er.hidden=true;
+  const s=addMember(n);e.target.reset();
+  $('#mDone').innerHTML=`<div class="done">${qr(s.id+1)}<div><b>${esc(s.name)}</b><br><span style="color:var(--mute);font-size:14px">QR generado · vence el ${fmt(s.vence)}${m?' · enviado a '+esc(m):''}</span><div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Hola '+s.name.split(' ')[0]+'! Bienvenido/a a Gimnasio Demo. Este es tu acceso con tu QR personal: mostralo al entrar.')}">Mandarle el QR por WhatsApp</a><button class="btn ghost" type="button" data-see="${s.id}">Ver como alumno</button></div></div></div>`;
+  toast('Alumno cargado: '+s.name)};
+$('#fSelf').onsubmit=(e)=>{e.preventDefault();const [n,dn,t]=val(['sNom','sDni','sTel']);const er=$('#sErr');
+  if(!n||!dn||!t){er.textContent='Completá nombre, DNI y teléfono.';er.hidden=false;return}
+  if(!$('#sOk').checked){er.textContent='Para anotarte tenés que aceptar el uso de tus datos.';er.hidden=false;return}er.hidden=true;
+  pend.push({name:n,dni:dn,tel:t});e.target.reset();renderPend();toast('Solicitud enviada: queda esperando la aprobación del gimnasio')};
+$('#pend').onclick=(e)=>{const a=e.target.closest('[data-ap]'),r=e.target.closest('[data-rj]');
+  if(a){const p=pend.splice(+a.dataset.ap,1)[0];addMember(p.name);renderPend();toast(p.name+' aprobado: le llegó su QR por email')}
+  if(r){const p=pend.splice(+r.dataset.rj,1)[0];renderPend();toast('Solicitud de '+p.name+' rechazada')}};
+$('#imp').onclick=(e)=>{e.target.hidden=true;$('#impRes').innerHTML='<div class="done" style="grid-template-columns:minmax(0,1fr)"><div><b>78 alumnos importados y 78 QR generados</b><br><span style="color:var(--mute);font-size:14px">2 filas sin teléfono quedaron marcadas para completar. Cada alumno recibe su QR por email o por link.</span></div></div>';toast('Importación simulada lista')};
+document.addEventListener('click',(e)=>{const b=e.target.closest('[data-see]');if(b){$('#alSel').value=b.dataset.see;renderAlumno();show('alumno');scrollTo(0,0)}});
+renderPend();
+
+}
+</script>
+
+</body>
+</html>
